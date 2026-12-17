@@ -1,0 +1,34 @@
+{
+  "name": "xlerobot-night-shift",
+  "version": "1.0.0",
+  "description": "Night Shift autonomous Omega agent crew for hardware-free GitHub runner testing of thingtank-in XLeRobot repos",
+  "main": "src/cli.mjs",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "start": "node src/cli.mjs --run",
+    "resume": "node src/cli.mjs --resume",
+    "tick": "node src/cli.mjs --tick",
+    "night-shift": "node src/cli.mjs --shift",
+    "crash-demo": "node src/cli.mjs --crash-demo"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PrinceP/xlerobot-night-shift.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/PrinceP/xlerobot-night-shift/issues"
+  },
+  "homepage": "https://github.com/PrinceP/xlerobot-night-shift#readme",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.4.2",
+    "@future-agi/omega-memory": "^1.4.2",
+    "@future-agi/omega-sdk": "^1.4.2"
+  }
+}
