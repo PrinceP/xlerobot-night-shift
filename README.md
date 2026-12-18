@@ -53,6 +53,6 @@ npm run tick
 npm run night-shift
 ```
 
-## SonarQube Quality Checks
+## SonarQube Cloud Quality Gate
 
-Configured via `sonar-project.properties` for **SonarQube Cloud** (`PrinceP_xlerobot-night-shift`). When using Tirion, run `/config vortex` inside the repository so Tirion verifies code quality with SonarQube as you iterate.
+Configured via `sonar-project.properties` for **SonarQube Cloud** (`PrinceP_xlerobot-night-shift`). Import `PrinceP/xlerobot-night-shift` in [SonarQube Cloud](https://www.sonarsource.com/products/sonarqube/cloud/signup-free) (free for public GitHub repositories) so SonarQube Cloud automatically checks `main` and pull requests and keeps the Quality Gate passing.
