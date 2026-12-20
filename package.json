@@ -8,8 +8,9 @@
     "start": "node src/cli.mjs --run",
     "resume": "node src/cli.mjs --resume",
     "tick": "node src/cli.mjs --tick",
-    "night-shift": "node src/cli.mjs --shift",
-    "crash-demo": "node src/cli.mjs --crash-demo"
+    "night-shift": "node src/cli.mjs --shift --real",
+    "crash-demo": "node src/cli.mjs --crash-demo",
+    "real-check": "node src/cli.mjs --run --real"
   },
   "repository": {
     "type": "git",

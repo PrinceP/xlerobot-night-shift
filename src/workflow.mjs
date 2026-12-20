@@ -41,7 +41,7 @@ export function buildVerifierSpec(model) {
     name: "CI Runner Verifier",
     instructions: [
       "You are the CI Runner Verifier for the Night Shift autonomous crew.",
-      "Summarize the hardware-free GitHub runner verification results, highlight any gaps or risks, and produce a concise Markdown Morning Report."
+      "Summarize the hardware-free GitHub runner and sandboxed thingtank-in test results honestly, highlight skipped platform-specific checks (like Linux-only v4l or MuJoCo), and produce a concise Markdown Morning Report."
     ].join(" "),
     model: model.id,
     tools: []
@@ -57,8 +57,16 @@ export function buildNightShiftWorkflow(architectModel, verifierModel) {
     name: "XLeRobot Hardware-Free Night Shift",
     steps: [
       inputStep(),
+      toolStep("prepare_sandboxes", "prepare_sandboxes", {
+        arguments: { epochId: "{{input.epochId}}", org: "{{input.org}}", repos: "{{input.repos}}" },
+        retry: { maxAttempts: 2, backoffMs: 100 }
+      }),
       toolStep("inspect_repos", "inspect_thingtank_repos", {
-        arguments: { org: "{{input.org}}", repos: "{{input.repos}}" },
+        arguments: {
+          org: "{{input.org}}",
+          repos: "{{input.repos}}",
+          sandboxReposJson: "{{nodes.prepare_sandboxes.content.sandboxReposJson}}"
+        },
         retry: { maxAttempts: 3, backoffMs: 50 }
       }),
       agentStep("architect_plan", buildArchitectSpec(architectModel), {
@@ -76,13 +84,19 @@ export function buildNightShiftWorkflow(architectModel, verifierModel) {
         }
       }),
       toolStep("verify_checks", "verify_runner_checks", {
-        arguments: { epochDir: "{{nodes.generate_artifacts.content.epochDir}}" }
+        arguments: {
+          epochDir: "{{nodes.generate_artifacts.content.epochDir}}",
+          harnessPath: "{{nodes.generate_artifacts.content.harnessPath}}",
+          sandboxEpochDir: "{{nodes.prepare_sandboxes.content.sandboxEpochDir}}",
+          sandboxReposJson: "{{nodes.prepare_sandboxes.content.sandboxReposJson}}"
+        }
       }),
       agentStep("verifier_report", buildVerifierSpec(verifierModel), {
         input: [
           "Epoch: {{input.epochId}}",
           "Artifacts: {{nodes.generate_artifacts.content}}",
-          "Verification summary: passed={{nodes.verify_checks.content.passed}}, checks={{nodes.verify_checks.content.checksPassed}}/{{nodes.verify_checks.content.totalChecks}}"
+          "Verification summary: passed={{nodes.verify_checks.content.passed}}, checks={{nodes.verify_checks.content.checksPassed}}/{{nodes.verify_checks.content.totalChecks}}, sandbox={{nodes.verify_checks.content.sandboxPassed}} passed / {{nodes.verify_checks.content.sandboxFailed}} failed",
+          "Details: {{nodes.verify_checks.content.sandboxResultsJson}}"
         ].join("\n")
       }),
       toolStep("persist_report", "write_morning_report", {
@@ -90,7 +104,10 @@ export function buildNightShiftWorkflow(architectModel, verifierModel) {
           epochId: "{{input.epochId}}",
           reportBody: "{{nodes.verifier_report.content}}",
           checksPassed: "{{nodes.verify_checks.content.checksPassed}}",
-          totalChecks: "{{nodes.verify_checks.content.totalChecks}}"
+          totalChecks: "{{nodes.verify_checks.content.totalChecks}}",
+          sandboxPassed: "{{nodes.verify_checks.content.sandboxPassed}}",
+          sandboxFailed: "{{nodes.verify_checks.content.sandboxFailed}}",
+          sandboxSummary: "{{nodes.verify_checks.content.sandboxResultsJson}}"
         }
       }),
       outputStep("final", { inputFrom: "nodes.persist_report.content" })

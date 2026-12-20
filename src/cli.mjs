@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { hasResumableCheckpoint, readSavedCheckpoint } from "./checkpoint.mjs";
 import { loadConfig } from "./config.mjs";
@@ -14,6 +15,12 @@ function parseFlagValue(argv, flag) {
 
 function defaultEpochId() {
   return `shift-${new Date().toISOString().replaceAll(/[:.]/g, "").slice(0, 15)}Z`;
+}
+
+function appendNightShiftSummary(runsDir, line) {
+  mkdirSync(runsDir, { recursive: true });
+  const timestamp = new Date().toISOString();
+  appendFileSync(join(runsDir, "night-shift.log"), `[${timestamp}] ${line}\n`, "utf8");
 }
 
 async function runCrashDemo(config) {
@@ -47,16 +54,19 @@ async function runCrashDemo(config) {
     config,
     epochId: childEpoch,
     forceFresh: false,
-    forceScripted: true
+    forceScripted: true,
+    simulation: { offlineOnly: true, runRealChecks: false }
   });
   console.log(`crash-demo: resumed=${resumed.resumed} status=${resumed.result.status} report=${resumed.result.output.reportPath}`);
 }
 
-async function runShiftLoop(config, argv, forceScripted) {
+async function runShiftLoop(config, argv, forceScripted, simulation) {
   const durationMs = Number(parseFlagValue(argv, "--duration-ms") ?? 6 * 60 * 60 * 1000);
   const intervalMs = Number(parseFlagValue(argv, "--interval-ms") ?? 15 * 60 * 1000);
   const start = Date.now();
   let cycle = 0;
+
+  appendNightShiftSummary(config.runsDir, `shift started (durationMs=${durationMs}, intervalMs=${intervalMs}, realChecks=${simulation.runRealChecks})`);
 
   while (Date.now() - start < durationMs) {
     cycle += 1;
@@ -65,21 +75,28 @@ async function runShiftLoop(config, argv, forceScripted) {
       config,
       epochId,
       forceFresh: false,
-      forceScripted
+      forceScripted,
+      simulation
     });
-    console.log(`[shift cycle ${cycle}] mode=${outcome.mode} resumed=${outcome.resumed} status=${outcome.result.status} log=${outcome.logger.textPath}`);
+    const summary = `cycle=${cycle} mode=${outcome.mode} resumed=${outcome.resumed} status=${outcome.result.status} report=${outcome.result.output?.reportPath ?? "none"}`;
+    appendNightShiftSummary(config.runsDir, summary);
+    console.log(`[shift] ${summary}`);
     if (Date.now() - start + intervalMs >= durationMs) break;
     await new Promise((resolve) => setTimeout(resolve, intervalMs));
   }
+
+  appendNightShiftSummary(config.runsDir, `shift completed after ${cycle} cycle(s)`);
 }
 
 async function main() {
   const argv = process.argv.slice(2);
   const config = loadConfig(process.cwd());
-  const forceScripted = argv.includes("--offline");
+  const forceScripted = argv.includes("--offline") || !config.geminiApiKey;
   const forceFresh = argv.includes("--fresh");
+  const runRealChecks = argv.includes("--real") || (config.runRealChecks && !argv.includes("--no-real"));
   const simulation = {
-    offlineOnly: forceScripted,
+    offlineOnly: argv.includes("--offline"),
+    runRealChecks,
     hangInVerify: argv.includes("--hang-verify")
   };
 
@@ -89,7 +106,7 @@ async function main() {
   }
 
   if (argv.includes("--shift")) {
-    await runShiftLoop(config, argv, forceScripted);
+    await runShiftLoop(config, argv, forceScripted, simulation);
     return;
   }
 

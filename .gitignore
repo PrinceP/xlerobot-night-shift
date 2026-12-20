@@ -4,9 +4,11 @@ node_modules/
 .omega/
 coverage/
 state/
+sandboxes/
 artifacts/
 reports/
 runs/*.log
 runs/*.jsonl
 !runs/.gitkeep
+!runs/night-shift.log
 .scannerwork/

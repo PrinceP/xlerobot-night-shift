@@ -75,6 +75,7 @@ export function loadConfig(rootDir = process.cwd(), env = process.env) {
   return {
     rootDir: resolvedRoot,
     stateDir: join(resolvedRoot, "state"),
+    sandboxesDir: join(resolvedRoot, "sandboxes"),
     runsDir: join(resolvedRoot, "runs"),
     artifactsDir: join(resolvedRoot, "artifacts"),
     reportsDir: join(resolvedRoot, "reports"),
@@ -84,6 +85,10 @@ export function loadConfig(rootDir = process.cwd(), env = process.env) {
     localReposDir: env.THINGTANK_LOCAL_DIR ? resolve(env.THINGTANK_LOCAL_DIR) : null,
     githubToken: env.GITHUB_TOKEN || "",
     geminiApiKey: env.GEMINI_API_KEY || "",
-    liveModelSpec: env.OMEGA_LIVE_MODEL || (env.GEMINI_API_KEY ? "gemini:gemini-2.5-flash" : "")
+    liveModelSpec: env.OMEGA_LIVE_MODEL || (env.GEMINI_API_KEY ? "gemini:gemini-2.5-flash" : ""),
+    runRealChecks: env.RUN_REAL_CHECKS === "1",
+    keepSandboxes: env.KEEP_SANDBOXES === "1",
+    useTirionWorker: env.USE_TIRION_WORKER === "1",
+    tirionCmd: env.TIRION_CMD || (existsSync("/Users/prince/tirion/tirion-docker.sh") ? "/Users/prince/tirion/tirion-docker.sh" : "tirion")
   };
 }

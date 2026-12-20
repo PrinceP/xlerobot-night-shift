@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { hasResumableCheckpoint, readSavedCheckpoint } from "../src/checkpoint.mjs";
 import { loadConfig } from "../src/config.mjs";
 import { PersistentNightShiftMemory } from "../src/memory.mjs";
+import { assertSandboxIsolated, prepareSandboxRepo } from "../src/sandbox.mjs";
 import { evaluateSchedule, markScheduleCompleted, writeSchedule } from "../src/schedule.mjs";
 import { runOrResumeNightShift } from "../src/workflow.mjs";
 
@@ -160,5 +161,27 @@ describe("xlerobot-night-shift workflow", () => {
     const repeated = evaluateSchedule(scheduleFile, "2026-12-17T02:15:00.000Z");
     assert.equal(repeated.due, false);
     writeFileSync(join(dir, "verified.txt"), "ok", "utf8");
+  });
+
+  it("isolates sandboxed repos with push disabled so thingtank-in is never modified", () => {
+    const dir = makeTempWorkspace();
+    const sourceRoot = join(dir, "upstream");
+    const repoSource = join(sourceRoot, "xlerobot_rust");
+    mkdirSync(repoSource, { recursive: true });
+    execFileSync("git", ["init"], { cwd: repoSource });
+    execFileSync("git", ["remote", "add", "origin", "https://github.com/thingtank-in/xlerobot_rust.git"], { cwd: repoSource });
+
+    const sandbox = prepareSandboxRepo({
+      cacheDir: join(dir, "cache"),
+      sandboxEpochDir: join(dir, "sandboxes", "epoch-1"),
+      org: "thingtank-in",
+      repoName: "xlerobot_rust",
+      localReposDir: sourceRoot
+    });
+
+    assert.equal(sandbox.pushDisabled, true);
+    assertSandboxIsolated(sandbox.dir, "thingtank-in");
+    const upstreamPush = execFileSync("git", ["remote", "get-url", "--push", "origin"], { cwd: repoSource, encoding: "utf8" }).trim();
+    assert.match(upstreamPush, /thingtank-in/);
   });
 });
