@@ -1,7 +1,18 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+
+const FIXED_BIN_DIRS = ["/usr/local/bin", "/opt/homebrew/bin", "/usr/bin", "/bin"];
+
+function resolveExecutable(name, extraDirs = []) {
+  for (const dir of [...extraDirs, ...FIXED_BIN_DIRS]) {
+    const candidate = join(dir, name);
+    if (existsSync(candidate)) return candidate;
+  }
+  return join("/usr/bin", name);
+}
 
 const REPO_CHECK_COMMANDS = Object.freeze({
   xlerobot_rust: {
@@ -64,7 +75,8 @@ function checkPythonRlRepo(repoDir) {
       detail: `Found ${hasTests} pytest files; mujoco==3.17.0 requires Linux x86_64 (ubuntu-latest runner)`
     };
   }
-  const run = spawnSync("uv", ["run", "pytest", "-q", "tests/test_import.py", "tests/test_contract_roundtrip.py"], {
+  const uvBin = resolveExecutable("uv", [join(homedir(), ".local/bin")]);
+  const run = spawnSync(uvBin, ["run", "pytest", "-q", "tests/test_import.py", "tests/test_contract_roundtrip.py"], {
     cwd: repoDir,
     encoding: "utf8",
     timeout: 120_000
@@ -80,7 +92,8 @@ function checkPythonRlRepo(repoDir) {
 
 function runCargoSpec(repoName, repoDir, spec) {
   const startedAt = Date.now();
-  const run = spawnSync(spec.cmd, spec.args, {
+  const cmd = spec.cmd === "cargo" ? resolveExecutable("cargo", [join(homedir(), ".cargo/bin")]) : resolveExecutable(spec.cmd);
+  const run = spawnSync(cmd, spec.args, {
     cwd: repoDir,
     encoding: "utf8",
     timeout: 240_000,

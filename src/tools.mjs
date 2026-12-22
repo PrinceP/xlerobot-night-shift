@@ -34,7 +34,7 @@ function scanLocalRepoSignals(repoDir) {
       }
     }
   }
-  return Array.from(signals).sort();
+  return Array.from(signals).sort((a, b) => a.localeCompare(b));
 }
 
 async function fetchRepoMetadata(org, repoName, githubToken) {

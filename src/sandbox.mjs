@@ -3,9 +3,10 @@ import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const PUSH_DISABLED_URL = "DISABLED-NO-PUSH";
+const GIT_BIN = ["/usr/local/bin/git", "/opt/homebrew/bin/git", "/usr/bin/git"].find((p) => existsSync(p)) ?? "/usr/bin/git";
 
 function runGit(args, cwd) {
-  return execFileSync("git", args, {
+  return execFileSync(GIT_BIN, args, {
     cwd,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],

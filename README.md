@@ -57,4 +57,5 @@ caffeinate -ims npm run night-shift
 
 ## SonarQube Cloud Quality Gate
 
-Configured via `sonar-project.properties` for **SonarQube Cloud** (`PrinceP_xlerobot-night-shift`). Import `PrinceP/xlerobot-night-shift` in [SonarQube Cloud](https://www.sonarsource.com/products/sonarqube/cloud/signup-free) (free for public GitHub repositories) so SonarQube Cloud automatically checks `main` and pull requests and keeps the Quality Gate passing.
+Configured via `sonar-project.properties` for **SonarQube Cloud**:
+[PrinceP/xlerobot-night-shift on SonarQube Cloud](https://sonarqube.us/dashboard?id=PrinceP_xlerobot-night-shift&branch=main) (`PrinceP_xlerobot-night-shift`, automatic analysis on `main` and pull requests).
