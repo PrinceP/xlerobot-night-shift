@@ -58,4 +58,15 @@ caffeinate -ims npm run night-shift
 ## SonarQube Cloud Quality Gate
 
 Configured via `sonar-project.properties` for **SonarQube Cloud**:
-[PrinceP/xlerobot-night-shift on SonarQube Cloud](https://sonarqube.us/dashboard?id=PrinceP_xlerobot-night-shift&branch=main) (`PrinceP_xlerobot-night-shift`, automatic analysis on `main` and pull requests).
+[PrinceP/xlerobot-night-shift on SonarQube Cloud](https://sonarqube.us/dashboard?id=PrinceP_xlerobot-night-shift&branch=main) (`PrinceP_xlerobot-night-shift`, automatic analysis on `main` and pull requests — Quality Gate passing, `0` open issues).
+
+## Run Evidence & Morning Report
+
+- **6-Hour Unattended Run Log:** [`runs/night-shift.log`](runs/night-shift.log) (`2026-12-22T04:24:36Z` → `2026-12-22T10:31:23Z`, **6h 06m 47s**, **23/23 cycles succeeded**, Cycle 1 resumed from checkpoint after restart)
+- **Resumed Cycle 1 Trace:** [`runs/run-shift-c1-2026-12-22T0424Z-1797913476047.log`](runs/run-shift-c1-2026-12-22T0424Z-1797913476047.log)
+- **Sample Morning Report (Cycle 23):** [`reports/shift-c23-2026-12-22T1029Z-morning-report.md`](reports/shift-c23-2026-12-22T1029Z-morning-report.md)
+
+## AI Tools Used
+
+- **Tirion** (`v0.4.0.980+ed94bc524628`, running in Ubuntu x86_64 Docker on Intel macOS) — primary coding CLI and optional headless review worker (`src/tirion-worker.mjs`).
+- **Google Antigravity / Gemini** — assisted with workflow debugging, SonarQube Cloud issue remediation, and rendering demo screenshots/clips from real logs.

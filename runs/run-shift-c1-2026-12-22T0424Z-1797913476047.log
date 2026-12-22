@@ -1,0 +1,28 @@
+[2026-12-22T04:24:36.061Z] [runner.resume] Resuming Night Shift workflow from saved disk checkpoint {"previousRunId":"workflow_run_1181bab3-f6bd-4b65-96f4-27376c34e644","superstep":4,"nextNodeIds":["verify_checks"]}
+[2026-12-22T04:24:36.073Z] [workflow.started] Workflow event workflow.started {"nodeId":null,"attempt":null}
+[2026-12-22T04:24:36.073Z] [workflow.superstep.started] Workflow event workflow.superstep.started {"nodeId":null,"attempt":null}
+[2026-12-22T04:24:36.075Z] [workflow.step.started] Workflow event workflow.step.started {"nodeId":"verify_checks","attempt":null}
+[2026-12-22T04:24:36.085Z] [sandbox.check] thingtank-in/xlerobot_architecture: passed {"passed":9,"failed":0}
+[2026-12-22T04:24:37.664Z] [sandbox.check] thingtank-in/xlerobot_rust: passed {"passed":13,"failed":0}
+[2026-12-22T04:25:00.222Z] [sandbox.check] thingtank-in/xlerobot_teleops: passed {"passed":2,"failed":0}
+[2026-12-22T04:26:02.078Z] [sandbox.check] thingtank-in/xlerobot_calibrate: passed {"passed":8,"failed":0}
+[2026-12-22T04:26:02.081Z] [sandbox.check] thingtank-in/xlerobot_rl: skipped-host-os {"passed":0,"failed":0}
+[2026-12-22T04:26:04.452Z] [tool.verify_runner_checks] Verification passed {"artifactChecksPassed":5,"sandboxPassed":35,"sandboxFailed":0}
+[2026-12-22T04:26:04.455Z] [workflow.step.finished] Workflow event workflow.step.finished {"nodeId":"verify_checks","attempt":1}
+[2026-12-22T04:26:04.477Z] [workflow.checkpointed] Saved after_superstep checkpoint {"superstep":5,"completedNodeIds":["input","prepare_sandboxes","inspect_repos","architect_plan","generate_artifacts","verify_checks"],"nextNodeIds":["verifier_report"]}
+[2026-12-22T04:26:04.478Z] [workflow.superstep.started] Workflow event workflow.superstep.started {"nodeId":null,"attempt":null}
+[2026-12-22T04:26:04.479Z] [workflow.step.started] Workflow event workflow.step.started {"nodeId":"verifier_report","attempt":null}
+[2026-12-22T04:26:04.598Z] [workflow.step.finished] Workflow event workflow.step.finished {"nodeId":"verifier_report","attempt":1}
+[2026-12-22T04:26:04.601Z] [workflow.checkpointed] Saved after_superstep checkpoint {"superstep":6,"completedNodeIds":["input","prepare_sandboxes","inspect_repos","architect_plan","generate_artifacts","verify_checks","verifier_report"],"nextNodeIds":["persist_report"]}
+[2026-12-22T04:26:04.601Z] [workflow.superstep.started] Workflow event workflow.superstep.started {"nodeId":null,"attempt":null}
+[2026-12-22T04:26:04.601Z] [workflow.step.started] Workflow event workflow.step.started {"nodeId":"persist_report","attempt":null}
+[2026-12-22T04:26:04.607Z] [tool.write_morning_report] Saved Morning Report to /Users/prince/tirion/night-shift/xlerobot-night-shift/reports/shift-c1-2026-12-22T0416Z-morning-report.md {"memoryCount":4}
+[2026-12-22T04:26:04.607Z] [workflow.step.finished] Workflow event workflow.step.finished {"nodeId":"persist_report","attempt":1}
+[2026-12-22T04:26:04.610Z] [workflow.checkpointed] Saved after_superstep checkpoint {"superstep":7,"completedNodeIds":["input","prepare_sandboxes","inspect_repos","architect_plan","generate_artifacts","verify_checks","verifier_report","persist_report"],"nextNodeIds":["final"]}
+[2026-12-22T04:26:04.610Z] [workflow.superstep.started] Workflow event workflow.superstep.started {"nodeId":null,"attempt":null}
+[2026-12-22T04:26:04.611Z] [workflow.step.started] Workflow event workflow.step.started {"nodeId":"final","attempt":null}
+[2026-12-22T04:26:04.614Z] [workflow.step.finished] Workflow event workflow.step.finished {"nodeId":"final","attempt":1}
+[2026-12-22T04:26:04.616Z] [workflow.checkpointed] Saved after_superstep checkpoint {"superstep":8,"completedNodeIds":["input","prepare_sandboxes","inspect_repos","architect_plan","generate_artifacts","verify_checks","verifier_report","persist_report","final"],"nextNodeIds":[]}
+[2026-12-22T04:26:04.619Z] [workflow.checkpointed] Saved finished checkpoint {"superstep":8,"completedNodeIds":["input","prepare_sandboxes","inspect_repos","architect_plan","generate_artifacts","verify_checks","verifier_report","persist_report","final"],"nextNodeIds":[]}
+[2026-12-22T04:26:04.619Z] [workflow.finished] Workflow event workflow.finished {"nodeId":null,"attempt":null}
+[2026-12-22T04:26:04.620Z] [runner.finished] Resumed run completed with status=succeeded

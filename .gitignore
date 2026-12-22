@@ -6,9 +6,11 @@ coverage/
 state/
 sandboxes/
 artifacts/
-reports/
+reports/*
+!reports/shift-c23-2026-12-22T1029Z-morning-report.md
 runs/*.log
 runs/*.jsonl
 !runs/.gitkeep
 !runs/night-shift.log
+!runs/run-shift-c1-2026-12-22T0424Z-1797913476047.log
 .scannerwork/
