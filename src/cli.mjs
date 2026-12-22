@@ -61,14 +61,15 @@ async function runCrashDemo(config) {
 }
 
 async function runShiftLoop(config, argv, forceScripted, simulation) {
-  const durationMs = Number(parseFlagValue(argv, "--duration-ms") ?? 6 * 60 * 60 * 1000);
+  // Default to 6h 05m so the logged span comfortably exceeds the 6-hour minimum requirement.
+  const durationMs = Number(parseFlagValue(argv, "--duration-ms") ?? (6 * 60 + 5) * 60 * 1000);
   const intervalMs = Number(parseFlagValue(argv, "--interval-ms") ?? 15 * 60 * 1000);
   const start = Date.now();
   let cycle = 0;
 
   appendNightShiftSummary(config.runsDir, `shift started (durationMs=${durationMs}, intervalMs=${intervalMs}, realChecks=${simulation.runRealChecks})`);
 
-  while (Date.now() - start < durationMs) {
+  while (true) {
     cycle += 1;
     const epochId = `shift-c${cycle}-${new Date().toISOString().replaceAll(/[:.]/g, "").slice(0, 15)}Z`;
     const outcome = await runOrResumeNightShift({
@@ -81,8 +82,11 @@ async function runShiftLoop(config, argv, forceScripted, simulation) {
     const summary = `cycle=${cycle} mode=${outcome.mode} resumed=${outcome.resumed} status=${outcome.result.status} report=${outcome.result.output?.reportPath ?? "none"}`;
     appendNightShiftSummary(config.runsDir, summary);
     console.log(`[shift] ${summary}`);
-    if (Date.now() - start + intervalMs >= durationMs) break;
-    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+
+    const remainingMs = durationMs - (Date.now() - start);
+    if (remainingMs <= 0) break;
+    const sleepMs = Math.min(intervalMs, remainingMs);
+    await new Promise((resolve) => setTimeout(resolve, sleepMs));
   }
 
   appendNightShiftSummary(config.runsDir, `shift completed after ${cycle} cycle(s)`);
